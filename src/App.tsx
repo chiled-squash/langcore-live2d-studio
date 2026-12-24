@@ -1372,7 +1372,9 @@ export function App() {
         }
       }
 
-      const sock = new PetBridgeSocket(
+      // The constructor reports a synchronous WebSocket failure before it returns.
+      let sock: PetBridgeSocket | null = null;
+      sock = new PetBridgeSocket(
         'studio',
         (msg: PetBridgeMessage) => {
           if (cancelled || petSocketRef.current !== sock) return;
@@ -1428,6 +1430,8 @@ export function App() {
           if (cancelled || petSocketRef.current !== sock) return;
           if (connected) {
             if (petOpenRef.current) {
+              // The socket flushes its queue after this callback, so older snapshots would win.
+              petSocketRef.current?.clearPendingState();
               petStateSyncThrottleRef.current.immediate();
             }
           } else {
